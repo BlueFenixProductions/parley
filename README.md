@@ -18,17 +18,17 @@ The name be no accident. *Parley* be the pirate's word for "to speak" (from the 
 
 Two ways to transcribe, picked automatic:
 
-- **Local**: if `whisper-cli` and a model be aboard, parley runs on yer own iron (GPU if ye've got it). No network, no eavesdroppers.
+- **Local**: if `whisper-cli` and a model be aboard, parley runs on yer own iron (GPU if ye've got it). ❌ No network, ❌ no eavesdroppers.
 - **Server**: otherwise it POSTs the audio to a whisper-server ye point it at with `PARLEY_SERVER`.
 
-## Provisions (prerequisites)
+## 🛢️ Provisions (prerequisites)
 
 - `pw-record` (PipeWire) for capturin' yer voice
 - an editor (`$EDITOR`, else `vi`)
 - `curl` (only for server mode)
 - [whisper.cpp](https://github.com/ggerganov/whisper.cpp): either `whisper-cli` plus a model locally, **or** a whisper-server ye can reach
 
-## Comin' aboard (install)
+## ⚓ Comin' aboard (install)
 
 ```bash
 git clone https://github.com/BlueFenixProductions/parley.git
@@ -38,7 +38,7 @@ cd parley
 
 That drops `parley` on yer `PATH`, stows the punctuation lib, installs the `/parley` skill, and seeds `~/.config/parley` from the examples (it'll never clobber config ye've already set, on me honor).
 
-## Settin' yer course (config)
+## 🧭 Settin' yer course (config)
 
 parley reads, in order, first to answer wins:
 
@@ -57,7 +57,7 @@ parley reads, in order, first to answer wins:
 
 The **vocabulary file** be plain text, one term or comma-separated terms to a line, `#` for comments. Feed it yer crew's names and yer jargon so whisper spells 'em right instead o' guessin'.
 
-## Sailin' her (usage)
+## ⛵ Sailin' her (usage)
 
 ```
 $ parley
@@ -73,9 +73,9 @@ Speak yer punctuation out loud and parley sets it for ye: say *"make it so perio
 
 In Claude Code, type `/parley`, run `parley` in a terminal as it bids ye, and paste the transcript back as yer next message.
 
-## ☠️ The Kraken test
+## 🐙 The Kraken test ☠️
 
-Every seaworthy vessel gets a shakedown. Ours be the finest line ever bellowed across a deck, and it just so happens to drill the punctuation engine through `!`, the dread doubled `!!`, and the `...` all at once:
+Every seaworthy vessel gets a shakedown, and ❌ marks the spot where ours be buried. 'Tis the finest line ever bellowed across a deck, and it just so happens to drill the punctuation engine through `!`, the dread doubled `!!`, and the `...` all at once:
 
 > *"Let no joyful voice be heard! Let no man look to the sky with hope! And let this day be cursed by we who ready to wake... the Kraken!!"*
 
@@ -91,7 +91,7 @@ Spoken aloud (punctuation and all), that be:
 
 (Tests run on [bats](https://github.com/bats-core/bats-core), vendored as a submodule. After cloning, fetch it with `git submodule update --init --recursive`.)
 
-## The lineage, honest and true
+## 🗺️ The lineage, honest and true
 
 parley be naught but a friendly bosun atop better souls' work:
 
@@ -100,10 +100,10 @@ parley be naught but a friendly bosun atop better souls' work:
 
 So "whisper" in these waters means the Whisper *model lineage*, naught more. No affiliation flown false.
 
-## Colors (license)
+## ⚔️ Colors (license)
 
-MIT. Hoist it, fork it, sail it where ye please. See [LICENSE](LICENSE).
+MIT. 🪙 Hoist it, fork it, sail it where ye please. See [LICENSE](LICENSE).
 
 ---
 
-*A [Blue Fenix Productions](https://bluefenix.net) vessel. Fair winds. 🏴‍☠️*
+*A [Blue Fenix Productions](https://bluefenix.net) vessel. Fair winds and following seas. 🦜🏴‍☠️*
