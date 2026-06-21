@@ -1,0 +1,34 @@
+# parley config — copy to ~/.config/parley/config and edit.
+#   cp parley.config.example ~/.config/parley/config
+#
+# This file is sourced as bash. Every setting is also overridable by an
+# environment variable of the same name, which wins over what's set here.
+# Anything you leave commented falls back to parley's built-in default.
+
+# Remote whisper-server endpoint (whisper.cpp `server` --convert / OpenAI-style
+# /inference route). Used when no local whisper-cli + model is available.
+#   default: (unset) — local-only unless you set this
+# PARLEY_SERVER="http://127.0.0.1:9000/inference"
+
+# Local whisper.cpp model file. If `whisper-cli` is on PATH and this file
+# exists, parley transcribes locally and never touches the network.
+#   default: $HOME/whisper-models/ggml-medium.bin
+# PARLEY_MODEL="$HOME/whisper-models/ggml-medium.bin"
+
+# Vocabulary file: proper nouns / jargon to bias the model toward. Plain text,
+# one term or comma-separated terms per line; '#' comments and blanks ignored.
+#   default: $HOME/.config/parley/vocabulary.txt
+# PARLEY_VOCAB="$HOME/.config/parley/vocabulary.txt"
+
+# Microphone: a substring of the PipeWire node name to target a specific input
+# (e.g. "Mic1" for a Focusrite Scarlett Solo). Empty = system default source.
+#   default: (unset) — default source
+# PARLEY_MIC=""
+
+# Transcription language passed to whisper.
+#   default: en
+# PARLEY_LANG="en"
+
+# Editor opened on the transcript before it's printed.
+#   default: $EDITOR, else vi
+# PARLEY_EDITOR="vi"

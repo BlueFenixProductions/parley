@@ -1,0 +1,19 @@
+# parley vocabulary — copy to ~/.config/parley/vocabulary.txt and make it yours.
+#   cp vocabulary.example.txt ~/.config/parley/vocabulary.txt
+#
+# Terms here are fed to whisper as a prompt so it spells your proper nouns and
+# jargon right instead of guessing. One term per line, or comma-separated.
+# '#' lines and blank lines are ignored.
+
+# Names whisper loves to mangle
+Pelatari
+Blue Fenix, BlueFenix
+
+# Tools / tech
+Tailscale, Headscale, Coolify
+whisper.cpp, PipeWire
+
+# Houston place names whisper butchers (it hears "Kerkendall")
+Kuykendahl
+
+# Add your own below — project names, teammates, acronyms, place names...

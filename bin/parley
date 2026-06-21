@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+# parley — speak your piece; it writes it down. ☠️
+#
+#   record (PipeWire) -> transcribe (whisper.cpp, local or server)
+#   -> spoken-punctuation cleanup -> edit -> print to stdout.
+#
+# Config resolves in this order (first wins):
+#   1. environment variables (PARLEY_*)
+#   2. ~/.config/parley/config   (sourced shell, sets PARLEY_*)
+#   3. built-in defaults below
+#
+# See parley.config.example for every knob. Requires: pw-record, an editor,
+# and whisper.cpp — either `whisper-cli` + a model locally, or a running
+# whisper-server reachable at $PARLEY_SERVER.
+set -euo pipefail
+
+# --- Load config file (does not override anything already in the environment) -
+CONFIG="${PARLEY_CONFIG:-$HOME/.config/parley/config}"
+if [[ -f "$CONFIG" ]]; then
+    # shellcheck source=/dev/null
+    source "$CONFIG"
+fi
+
+# --- Defaults (only fill what config/env left unset) -------------------------
+: "${PARLEY_SERVER:=}"                                   # e.g. http://host:9000/inference
+: "${PARLEY_MODEL:=$HOME/whisper-models/ggml-medium.bin}"
+: "${PARLEY_VOCAB:=$HOME/.config/parley/vocabulary.txt}"
+: "${PARLEY_MIC:=}"                                      # PipeWire node-name substring; empty = default source
+: "${PARLEY_LANG:=en}"
+: "${PARLEY_EDITOR:=${EDITOR:-vi}}"
+
+die() { printf 'parley: %s\n' "$*" >&2; exit 1; }
+
+# --- Locate the punctuation engine (repo layout or installed layout) ---------
+SELF="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+for cand in \
+    "${PARLEY_LIB:-}" \
+    "$SELF/../lib/punctuation.sh" \
+    "/usr/local/lib/parley/punctuation.sh" \
+    "/usr/lib/parley/punctuation.sh"; do
+    if [[ -n "$cand" && -f "$cand" ]]; then PUNCT_LIB="$cand"; break; fi
+done
+[[ -n "${PUNCT_LIB:-}" ]] || die "cannot find lib/punctuation.sh (set PARLEY_LIB)"
+# shellcheck source=lib/punctuation.sh
+source "$PUNCT_LIB"
+
+command -v pw-record >/dev/null 2>&1 || die "pw-record not found (install pipewire)"
+
+AUDIO="$(mktemp --suffix=.wav /tmp/parley.XXXXXX)"
+TRANSCRIPT="$(mktemp /tmp/parley.XXXXXX.txt)"
+cleanup() { rm -f "$AUDIO" "$TRANSCRIPT"; }
+trap cleanup EXIT
+
+# --- Build the whisper prompt from the vocab file, if present ----------------
+# Plain text: one term or comma-separated terms per line; '#' lines and blanks
+# ignored. Biases whisper toward your proper nouns and jargon.
+PROMPT=""
+if [[ -f "$PARLEY_VOCAB" ]]; then
+    PROMPT="$(grep -vE '^[[:space:]]*(#|$)' "$PARLEY_VOCAB" \
+        | paste -sd ',' \
+        | sed 's/,\{2,\}/,/g; s/^,//; s/,$//')"
+fi
+
+# --- Pick the mic: a node matching $PARLEY_MIC, else the default source ------
+TARGET=""
+if [[ -n "$PARLEY_MIC" ]]; then
+    TARGET="$(pw-cli list-objects 2>/dev/null \
+        | grep -oP "\"[^\"]*${PARLEY_MIC}[^\"]*\"" | tr -d '"' | head -1 || true)"
+fi
+
+# --- Record: key to start, key to stop --------------------------------------
+printf 'Press any key to start recording...'
+read -rsn1
+printf '\r\033[K● ON AIR... (press any key to stop)\n'
+
+if [[ -n "$TARGET" ]]; then
+    pw-record --target "$TARGET" --rate 16000 --channels 1 --format s16 "$AUDIO" &
+else
+    pw-record --rate 16000 --channels 1 --format s16 "$AUDIO" &
+fi
+REC_PID=$!
+read -rsn1
+kill "$REC_PID" 2>/dev/null || true
+sleep 0.3
+wait "$REC_PID" 2>/dev/null || true
+
+printf 'Transcribing...\n\n'
+
+# --- Transcribe: local whisper-cli if available, else POST to the server ----
+if command -v whisper-cli >/dev/null 2>&1 && [[ -f "$PARLEY_MODEL" ]]; then
+    OUT_PREFIX="${TRANSCRIPT%.txt}"
+    whisper-cli \
+        -m "$PARLEY_MODEL" \
+        -f "$AUDIO" \
+        -l "$PARLEY_LANG" \
+        -nt \
+        --prompt "$PROMPT" \
+        -of "$OUT_PREFIX" \
+        -otxt \
+        >/dev/null 2>&1
+    [[ -f "$OUT_PREFIX.txt" ]] && mv -f "$OUT_PREFIX.txt" "$TRANSCRIPT"
+elif [[ -n "$PARLEY_SERVER" ]]; then
+    command -v curl >/dev/null 2>&1 || die "curl not found (needed for server mode)"
+    curl -sf \
+        -F "file=@${AUDIO}" \
+        -F "prompt=${PROMPT}" \
+        -F "response_format=text" \
+        "$PARLEY_SERVER" > "$TRANSCRIPT" \
+        || die "transcription request to $PARLEY_SERVER failed"
+else
+    die "no transcription backend: install whisper-cli + a model, or set PARLEY_SERVER"
+fi
+
+# --- Clean up spoken punctuation, then hand to the editor -------------------
+parley_punctuate < "$TRANSCRIPT" > "$TRANSCRIPT.clean" && mv -f "$TRANSCRIPT.clean" "$TRANSCRIPT"
+
+"$PARLEY_EDITOR" "$TRANSCRIPT"
+cat "$TRANSCRIPT"

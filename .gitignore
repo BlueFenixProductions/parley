@@ -1,0 +1,15 @@
+# parley leaves no charts behind — scratch audio + transcripts live in /tmp,
+# but ignore them here too in case anyone points a temp dir at the repo.
+parley.*.wav
+parley.*.txt
+
+# local, machine-specific config should never be committed
+config
+vocabulary.txt
+!parley.config.example
+!vocabulary.example.txt
+
+# editor / OS flotsam
+*.swp
+*~
+.DS_Store
