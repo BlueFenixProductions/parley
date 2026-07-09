@@ -21,6 +21,21 @@ Two ways to transcribe, picked automatic:
 - **Local**: if `whisper-cli` and a model be aboard, parley runs on yer own iron (GPU if ye've got it). ❌ No network, ❌ no eavesdroppers.
 - **Server**: otherwise it POSTs the audio to a whisper-server ye point it at with `PARLEY_SERVER`.
 
+> ⚠️ **`PARLEY_SERVER` must include the `/inference` route** — the full endpoint, not just host:port.
+> whisper.cpp's `whisper-server` serves transcription at `/inference`, and parley POSTs straight to
+> the URL ye give it. Point it at the bare `http://host:9000` and `curl -f` gets a rejection from the
+> server root, and ye'll see the maddeningly-vague `transcription request … failed`.
+>
+> ```sh
+> # ✅ right — full route
+> export PARLEY_SERVER=http://rikudo.bluefenix.net:9000/inference
+> # ❌ wrong — no /inference, fails at the root
+> export PARLEY_SERVER=http://rikudo.bluefenix.net:9000
+> ```
+>
+> Running a whisper-server on another box on yer tailnet (or LAN) and pointin' every other machine at
+> it is the fastest way to a working parley — no local build, no model download. Just mind the route.
+
 ## 🛢️ Provisions (prerequisites)
 
 - `pw-record` (PipeWire) for capturin' yer voice
