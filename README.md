@@ -28,9 +28,9 @@ Two ways to transcribe, picked automatic:
 >
 > ```sh
 > # ✅ right — full route
-> export PARLEY_SERVER=http://rikudo.bluefenix.net:9000/inference
+> export PARLEY_SERVER=http://example.com:9000/inference
 > # ❌ wrong — no /inference, fails at the root
-> export PARLEY_SERVER=http://rikudo.bluefenix.net:9000
+> export PARLEY_SERVER=http://example.com:9000
 > ```
 >
 > Running a whisper-server on another box on yer tailnet (or LAN) and pointin' every other machine at
